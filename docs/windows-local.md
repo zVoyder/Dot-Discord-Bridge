@@ -7,7 +7,40 @@ notification shows that a call is active, and the menu offers Stop. No
 automatic start or microphone forwarding is enabled by the launcher.
 The PC must remain turned on and awake; this is not a cloud deployment.
 
-## Prerequisites and pairing
+## Guided setup
+
+1. Download the [project source ZIP](https://github.com/zVoyder/Dot-Discord-Bridge/archive/refs/heads/main.zip)
+   and extract it to a local Windows drive. Review the source before running it.
+2. Install and initialize [Ubuntu in WSL 2](https://learn.microsoft.com/windows/wsl/install)
+   if it is not already available. This step may need administrator approval and
+   a reboot; it is not triggered by the Discord website.
+3. From PowerShell in the extracted folder, run:
+
+   ```powershell
+   powershell.exe -NoProfile -File .\deploy\windows\Install-Windows.ps1
+   ```
+
+   It opens the official Discord invite, asks you to authorize the server,
+   prepares the Linux dependencies and opens the dedicated ChatGPT setup
+   browser. It then opens the tray controls; starting the bot is explicit.
+   For a different Discord application, pass `-ApplicationId YOUR_APPLICATION_ID`.
+
+4. Keep your Discord bot token on this PC. Enter it only in the installer’s
+   hidden input, never in the browser or a Discord message. The wizard also
+   asks for your Discord user/server/private voice-channel IDs and the Dot
+   conversation URL. To copy the IDs, enable Discord Developer Mode and use
+   the Copy ID commands. The installer does not obtain a bot token from the
+   invitation and cannot transfer the desktop ChatGPT login.
+5. The first call is configured with audio disabled. Use **Start Dot Bridge**
+   from the tray, then test `/dot join` and `/dot leave` in the private channel.
+
+The wizard requires your approval for Linux package installation. It will
+not overwrite an existing `.env` or checkout or modify PowerShell policy.
+If setup stops partway through, do not delete an existing profile or its
+configuration: see the manual steps below. Never paste passwords or tokens
+into chat.
+
+## Manual prerequisites and pairing
 
 1. Install WSL2 with WSLg using the [Microsoft instructions](https://learn.microsoft.com/windows/wsl/tutorials/gui-apps).
    Use your own Windows administrator authorization if an installation prompts

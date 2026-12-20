@@ -2,6 +2,7 @@
 # User-launched companion only. Does not read the Windows ChatGPT app/profile.
 set -euo pipefail
 umask 077
+export PATH="$HOME/.local/share/dot-bridge/node/bin:$PATH"
 cd -- "$(dirname -- "$0")/../.."
 state="$PWD/.dot-state/windows"
 mkdir -p -m 700 -- "$state"

@@ -1,16 +1,16 @@
 # Dot Discord Bridge
 
 Experimental, self-hosted bridge between a real ChatGPT Dot voice call and one
-private Discord voice channel. It does not use a private OpenAI API, imitate Dot
-with another model, or rely on the operator's PC after setup.
+private Discord voice channel. It does not use a private OpenAI API or imitate Dot with another model. The
+local Windows mode runs on the operator's PC; the cloud mode uses a separate host.
 
 **Status:** source and simulated control-flow tests are available. Live Discord
 voice, a real signed-in Dot call, and cloud audio still need a private integration
 test. Do not treat this as a production service.
 
-[**Add Dot Bridge to Discord**](https://discord.com/oauth2/authorize?client_id=1584224116704280661)
+[**Set up Dot Bridge on Windows**](docs/windows-local.md#guided-setup) · [**Add Dot Bridge to Discord**](https://discord.com/oauth2/authorize?client_id=1584224116704280661)
 
-Select a server where you have Manage Server. This link installs the official project application; it does not start a hosted service. The bridge is not currently running. A separate self-hosted installation can use its own Discord application and invite.
+For Windows, start with the guided setup. The Discord-only link is for people who already have a compatible local runner. It authorizes the bot in the server you choose; it never installs software on a PC. No hosted bot is included. Each independent self-hosted installation can use its own Discord application and token.
 
 ## Components
 

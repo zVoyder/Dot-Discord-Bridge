@@ -92,6 +92,9 @@ async function close(s) {
 
 client.once('clientReady', async () => {
   try {
+    if (env.DISCORD_APPLICATION_ID && client.application.id !== env.DISCORD_APPLICATION_ID) {
+      throw new Error('Configured Discord application and token do not match.');
+    }
     const guild = await client.guilds.fetch(config.guildId);
     await guild.commands.create(command.toJSON());
     console.log('Registered /dot for the configured server.');
