@@ -8,9 +8,9 @@ local Windows mode runs on the operator's PC; the cloud mode uses a separate hos
 voice, a real signed-in Dot call, and cloud audio still need a private integration
 test. Do not treat this as a production service.
 
-[**Set up Dot Bridge on Windows**](docs/windows-local.md#guided-setup) · [**Add Dot Bridge to Discord**](https://discord.com/oauth2/authorize?client_id=1584224116704280661)
+[**Open the Dot Bridge setup guide**](https://zvoyder.github.io/Dot-Discord-Bridge/) · [**Add Dot Bridge to Discord**](https://discord.com/oauth2/authorize?client_id=1584224116704280661)
 
-For Windows, start with the guided setup. The Discord-only link is for people who already have a compatible local runner. It authorizes the bot in the server you choose; it never installs software on a PC. No hosted bot is included. Each independent self-hosted installation can use its own Discord application and token.
+The public guide walks through installing the bot and the planned native Windows setup. No native Windows installer is available yet. The [technical WSL preview](docs/windows-local.md) remains available for developers. The invite does not install software on your PC, and no hosted bot is included.
 
 ## Components
 

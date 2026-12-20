@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set up Dot Bridge for a private Discord voice channel.">
+  <meta name="theme-color" content="#10182b">
+  <title>Dot Bridge • Setup</title>
+  <link rel="icon" href="assets/cloud.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <header class="shell header">
+    <a class="brand" href="./"><img src="assets/cloud.svg" alt="" width="34" height="34"><span>Dot Bridge</span></a>
+    <div class="top-actions">
+      <a class="source" href="https://github.com/zVoyder/Dot-Discord-Bridge">GitHub <span aria-hidden="true">↗</span></a>
+      <button id="language" type="button" class="language" hidden aria-label="Leggi in italiano">IT</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <div class="badge"><span></span><span data-copy="badge">Windows preview</span></div>
+        <h1 id="headline" data-copy="heading">Your Dot.<br>In Discord.</h1>
+        <p data-copy="intro">Talk to your Dot from a private voice channel, without giving Discord access to your ChatGPT account.</p>
+        <a class="button primary" href="#setup" data-copy="start">See the setup <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="art" aria-hidden="true">
+        <div class="orbit inner"></div><div class="orbit outer"></div>
+        <div class="tile"><img src="assets/cloud.svg" alt="" width="150" height="150"></div>
+        <div class="pulse"><i></i><i></i><i></i><i></i><i></i></div>
+      </figure>
+    </section>
+    <section class="setup" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title" data-copy="setup">Set up in three steps</h2>
+      <nav class="step-nav" aria-label="Setup steps" hidden>
+        <button type="button" data-jump="0"><b>01</b><span data-copy="nav1">Discord</span></button>
+        <button type="button" data-jump="1"><b>02</b><span data-copy="nav2">Windows</span></button>
+        <button type="button" data-jump="2"><b>03</b><span data-copy="nav3">ChatGPT</span></button>
+      </nav>
+      <div class="panels">
+        <section class="panel" data-step="0" aria-labelledby="discord-title">
+          <div class="no" aria-hidden="true">01</div>
+          <div>
+            <h3 id="discord-title" tabindex="-1" data-copy="step1">Add the bot</h3>
+            <p data-copy="text1">Open Discord, choose your server, and confirm. Use a private voice channel for the first test.</p>
+            <a class="button primary" href="https://discord.com/oauth2/authorize?client_id=1584224116704280661" data-copy="invite">Add to Discord <span aria-hidden="true">↗</span></a>
+            <p class="note" data-copy="note1">The invite works now. It does not install anything on your PC or start a call.</p>
+          </div>
+        </section>
+        <section class="panel" data-step="1" aria-labelledby="windows-title">
+          <div class="no" aria-hidden="true">02</div>
+          <div>
+            <h3 id="windows-title" tabindex="-1" data-copy="step2">Install on Windows</h3>
+            <p data-copy="text2">The planned setup is one Windows installer you open and approve. No ZIP to unpack or Ubuntu to configure.</p>
+            <span class="status" data-copy="unavailable">Native installer not available yet</span>
+            <p class="note" data-copy="note2">There is no installer download on this page yet.</p>
+          </div>
+        </section>
+        <section class="panel" data-step="2" aria-labelledby="chatgpt-title">
+          <div class="no" aria-hidden="true">03</div>
+          <div>
+            <h3 id="chatgpt-title" tabindex="-1" data-copy="step3">Sign in and start a call</h3>
+            <p data-copy="text3">After setup, sign in once in the dedicated ChatGPT browser. When the bridge is running, use <code>/dot join</code> to start and <code>/dot leave</code> to stop.</p>
+            <p class="note" data-copy="note3">This website never asks for passwords, tokens or access to your ChatGPT session.</p>
+          </div>
+        </section>
+      </div>
+      <div class="step-actions" hidden>
+        <button class="button ghost" type="button" id="back" data-copy="back">← Back</button>
+        <button class="button ghost" type="button" id="next" data-copy="next">Next step →</button>
+      </div>
+    </section>
+    <details class="advanced">
+      <summary data-copy="advanced">Already testing the developer preview?</summary>
+      <p data-copy="advancedText">The older WSL setup is for technical testers only. It is not the native Windows installer.</p>
+      <a href="https://github.com/zVoyder/Dot-Discord-Bridge/blob/main/docs/windows-local.md" data-copy="devLink">Read the technical guide ↗</a>
+    </details>
+  </main>
+  <footer class="shell footer"><span data-copy="footer">Independent project. Not affiliated with OpenAI or Discord.</span><a href="https://github.com/zVoyder/Dot-Discord-Bridge/releases" data-copy="releases">Release notes ↗</a></footer>
+</body>
+</html>
