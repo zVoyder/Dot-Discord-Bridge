@@ -33,7 +33,7 @@ account ID. Turns are queued one at a time: overlapping speech is not mixed.
 ## Set up a private test
 
 1. Use a Linux cloud host you control with a graphical desktop session, Node.js
-   22.12 or newer, and Chromium. Install dependencies with `npm install` and
+   22.12 or newer, and Chromium. Install dependencies with `npm ci` and
    the browser with `npx playwright install chromium`.
 2. Create a Discord application and bot, invite it with the `bot` and
    `applications.commands` scopes, and grant View Channel, Connect and
@@ -50,6 +50,51 @@ account ID. Turns are queued one at a time: overlapping speech is not mixed.
    test channel, then use `/dot join`. Look for confirmation that the **UI**
    sees an active call. Use `/dot leave` to stop it. A UI ready event does not
    prove that audio works.
+
+## Add the bot to Discord
+
+1. In the [Discord Developer Portal](https://discord.com/developers/applications),
+   create or select your application. This repository does not include a
+   hosted Discord application or a shared token: each operator installs their own bot.
+2. Open **Installation**, enable **Guild Install**, and choose **Discord Provided Link**.
+   Under **Default Install Settings → Guild Install**, add the `bot` and
+   `applications.commands` scopes. Grant the bot **View Channel**, **Connect**,
+   and **Speak** only. Do not grant Administrator or use a channel visible to
+   @everyone.
+3. Copy the generated **Install Link**, open it, choose the test server, and
+   confirm. This initial authorization requires a server member with **Manage
+   Server**. You do not need to repeat it to start each voice session.
+   See the [official Discord bot setup](https://docs.discord.com/developers/quick-start/getting-started).
+4. Store the bot token only in the cloud host's `.env`. Set `DISCORD_GUILD_ID`,
+   `DISCORD_CHANNEL_ID`, and `DISCORD_OWNER_ID` to your server, private voice
+   channel, and Discord account IDs. Run `npm start` to register the commands
+   on that server. Join the configured channel and use `/dot join`.
+
+## Pair a ChatGPT account and a specific Dot
+
+This is **host-local configuration**, not Discord OAuth into ChatGPT.
+Discord does not get the user's ChatGPT password, cookies, or account token.
+The two services are associated only by the configuration on the trusted cloud
+host:
+
+- **ChatGPT account:** the account you sign in to manually in the dedicated
+  cloud browser profile. `DOT_PROFILE_DIR` identifies that persistent profile.
+  It is created on the host and stays there.
+- **Dot:** `DOT_URL` is the exact link of that Dot's private conversation
+  in ChatGPT, copied while signed in as that account. The link identifies the
+  conversation; it does not grant access or replace sign-in.
+- **Discord owner and room:** the three Discord IDs above are the only
+  account/room allowed to start that configured call. A Discord user cannot
+  change the Dot or its URL from a slash command.
+
+After you fill in `.env`, run `npm run setup:dot` on the cloud desktop.
+Sign in as the correct ChatGPT account, open the configured conversation, and
+check both the expected Dot and the **Call** button before closing with
+Ctrl+C. For later launches the runner reuses that profile. If the session
+expires, repeat setup manually. To switch accounts, stop the bot, choose a
+**different** `DOT_PROFILE_DIR`, set the new `DOT_URL`, and run setup again.
+Do not copy profiles or reuse one profile across simultaneous accounts.
+This preview supports one pairing per bot process.
 
 ## Enable the experimental audio bridge
 
