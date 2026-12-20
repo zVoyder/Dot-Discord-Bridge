@@ -27,8 +27,10 @@ export async function activateCall(page, opts = {}) {
   const deadline = Date.now() + (opts.timeout ?? 30000);
   let clicked = false;
   while (Date.now() < deadline) {
-    if (new URL(page.url()).origin !== opts.origin || (opts.pathname &&
-        new URL(page.url()).pathname !== opts.pathname)) {
+    const current = new URL(page.url());
+    if (current.origin !== opts.origin || (opts.pathname && current.pathname !== opts.pathname) ||
+        (opts.routeHash !== undefined && current.hash !== opts.routeHash) ||
+        (opts.routeSearch !== undefined && current.search !== opts.routeSearch)) {
       throw new Error('Unexpected page. Sign in manually or check the configured conversation.');
     }
     const ends = await end.count();
@@ -53,7 +55,8 @@ export async function activateCall(page, opts = {}) {
 async function main() {
   const mode = process.argv[2] ?? '';
   if (!['--setup', '--call'].includes(mode)) throw new Error('Use --setup or --call.');
-  const url = dotURL(process.env.DOT_URL ?? '');
+  const url = mode === '--setup' && !process.env.DOT_URL
+    ? new URL('https://chatgpt.com/') : dotURL(process.env.DOT_URL ?? '');
   const profile = resolve(process.env.DOT_PROFILE_DIR ?? '.dot-call-profile');
   const { chromium } = await import('playwright');
   const context = await chromium.launchPersistentContext(profile, {
@@ -75,6 +78,7 @@ async function main() {
     }
     const result = await activateCall(page, {
       origin: url.origin, pathname: url.pathname,
+      ...(url.hash ? {routeHash: url.hash} : {}), ...(url.pathname === '/' ? {routeSearch: url.search} : {}),
       startSelector: process.env.DOT_START_SELECTOR, endSelector: process.env.DOT_END_SELECTOR
     });
     if (!result.started) throw new Error('An existing call was found; refusing to attach it to Discord.');

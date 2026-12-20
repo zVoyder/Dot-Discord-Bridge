@@ -96,6 +96,50 @@ expires, repeat setup manually. To switch accounts, stop the bot, choose a
 Do not copy profiles or reuse one profile across simultaneous accounts.
 This preview supports one pairing per bot process.
 
+## Optional private setup portal (/dot setup)
+
+This preview supports **one configured owner and one server per process**. Its
+invitation link preselects that server. A public directory listing or a shared
+multi-tenant hosted service is not included.
+
+1. Create the Discord application under your account, invite it with the
+   permissions above, and copy its Application ID. Set `DISCORD_APPLICATION_ID`
+   and `DISCORD_CLIENT_SECRET` locally. Keep `DISCORD_OWNER_ID` and
+   `DISCORD_GUILD_ID` fixed. The owner must have **Manage Server**.
+2. Set `DOT_PORTAL_ORIGIN` to an HTTPS origin on the cloud host you control,
+   e.g. `https://dot-bridge.example`. Register
+   `https://dot-bridge.example/discord/callback` exactly as an OAuth2 redirect
+   URI on that Discord application. The OAuth flow requests `identify`, not
+   private Discord messages. It verifies the account used to start the setup.
+3. Put your HTTPS reverse proxy in front of the built-in server, which listens
+   only on `127.0.0.1:8787` by default. Proxy the complete origin to that port,
+   including the original Origin header, and do not log query strings or
+   Authorization headers. Serve only this application on that hostname. Keep
+   the machine and software updated.
+4. Sign in to **ChatGPT itself** in the host's private remote desktop using
+   `npm run setup:dot`. Never enter ChatGPT credentials in the bridge portal.
+   Keep the browser profile and pairing file private to the service account.
+   This preview does not provision a cloud host or expose a remote desktop.
+5. The HTTPS home page shows **Add to Discord**. Discord still asks you to
+   approve the installation. Start the bot, then run `/dot setup` in the
+   configured server. It replies privately with a link valid for five minutes
+   and one use. Authenticate with the same Discord account, choose an eligible
+   private voice channel, and paste the Dot conversation URL. Return to that
+   voice channel and run `/dot join`.
+
+The one-time link is placed in the URL fragment and submitted only after you
+press **Continue with Discord**. OAuth state, the setup token and authenticated
+portal session are temporary. Tokens from Discord's identity check are not
+stored. The bridge checks owner permissions and channel access again before
+saving, and refuses updates during an active call. The binding is stored in
+a local owner-only file, not in GitHub or in Discord. To revoke the pairing,
+stop the bot, remove the local binding file, and restart without the old
+browser profile if you are changing ChatGPT accounts.
+
+If the portal variables are unset, the manual `DOT_URL` and
+`DISCORD_CHANNEL_ID` setup above still works. In portal mode, those two
+values are supplied by the saved binding instead.
+
 ## Enable the experimental audio bridge
 
 Install PulseAudio tools (or PipeWire's PulseAudio compatibility layer) and

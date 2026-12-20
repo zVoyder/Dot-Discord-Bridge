@@ -10,6 +10,7 @@ export function startCall(config, onExit) {
   const script = fileURLToPath(new URL('./dot-call.mjs', import.meta.url));
   const env = Object.fromEntries(Object.entries(process.env)
     .filter(([name]) => !name.startsWith('DISCORD_') && name !== 'DOT_SPEAKER_LABELS'));
+  env.DOT_URL = config.dotUrl;
   env.PULSE_SINK = config.speakerSink;
   env.PULSE_SOURCE = config.micSink + '.monitor';
   const child = spawn(process.execPath, [script, '--call'],
