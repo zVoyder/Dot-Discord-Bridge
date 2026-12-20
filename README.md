@@ -1,39 +1,94 @@
 # Dot Discord Bridge
 
-Experimental project for relaying a real ChatGPT Dot voice call into a Discord voice channel from a dedicated cloud host. This is not an official integration.
+Experimental, self-hosted bridge between a real ChatGPT Dot voice call and one
+private Discord voice channel. It does not use a private OpenAI API, imitate Dot
+with another model, or rely on the operator's PC after setup.
 
-## Current status
+**Status:** source and simulated control-flow tests are available. Live Discord
+voice, a real signed-in Dot call, and cloud audio still need a private integration
+test. Do not treat this as a production service.
 
-The first prototype starts a call using the visible ChatGPT browser controls and reports when the hang-up control appears. It does not expose a server, install a Discord bot, or relay audio. Five simulated tests cover the call-start state machine. Live authentication, audio routing, and Discord voice are not yet verified.
+## Components
 
-## Run the call starter
+| Component | Purpose |
+| --- | --- |
+| [Discord bot](src/bot.mjs) | Registers four server-scoped slash commands, checks the configured owner, server and channel, and manages consent. |
+| [Session controller](src/session.mjs) | Starts one preinstalled call runner on the same host, waits for its ready signal, and stops it on disconnect. The browser process does not receive the Discord token. |
+| [Dot call runner](src/dot-call.mjs) | Opens an explicitly configured ChatGPT conversation in a dedicated browser profile, presses **Call**, and detects the hang-up control. It does not log in automatically. |
+| [Audio bridge](src/audio.mjs) | Routes audio over two separate virtual devices, opens forwarding only after consent, and adds a spoken label before a new speaker. No audio files are recorded by the bridge. |
+| [Configuration template](.env.example) | Lists the local secrets, authorized IDs, browser profile and audio switches. |
+| Tests | Simulate call state, owner authorization and the room consent gate: `npm test`. |
 
-On a cloud host you control, use Node.js and a graphical desktop session.
-
-```sh
-npm install playwright
-npx playwright install chromium
-export DOT_URL='<your exact ChatGPT Dot conversation URL>'
-node dot-call.mjs --setup
-# Sign in interactively and grant the browser access to the intended virtual mic.
-# Stop setup with Ctrl+C, then:
-node dot-call.mjs --call
+```text
+/dot join  ->  Discord bot  ->  Cloud call runner  ->  ChatGPT Dot
+Consenting Discord member  ->  dot_input.monitor ->  Dot microphone
+Dot speaker  ->  dot_output.monitor  ->  Discord playback
 ```
 
-The `--call` process stays open while the call is active and closes on Ctrl+C or SIGTERM. `dot-call-ui-active` confirms only the browser UI, not working audio. The private browser profile persists locally; never commit it. An expired login must be renewed interactively.
+The two virtual devices prevent the bridge from playing the voice twice or
+feeding Dot's output back into its own input. The first forwarded turn announces
+the Discord context and uses an operator-configured label tied to the Discord
+account ID. Turns are queued one at a time: overlapping speech is not mixed.
 
-## Planned Discord flow
+## Set up a private test
 
-1. The owner pairs a private test server/channel with one preconfigured Dot on the cloud host.
-2. An authorized `/dot join` starts the preinstalled script. Discord messages must never supply a script, a shell command, or a destination URL.
-3. After the call is ready, the bridge forwards only audio from participants who opted in. It identifies speakers by Discord account ID and announces name changes to Dot.
-4. Dot audio is published only to Discord, not played on the user's PC or fed back into Dot. Context from private chats is not authorized for disclosure by joining a call.
-5. On disconnect, the bridge closes the call, stops forwarding audio and clears its transient state.
+1. Use a Linux cloud host you control with a graphical desktop session, Node.js
+   22.12 or newer, and Chromium. Install dependencies with `npm install` and
+   the browser with `npx playwright install chromium`.
+2. Create a Discord application and bot, invite it with the `bot` and
+   `applications.commands` scopes, and grant View Channel, Connect and
+   Speak in a private voice channel. Do not grant Administrator. Use a channel
+   hidden from @everyone, with only approved members. See [Discord app setup](https://docs.discord.com/developers/quick-start/getting-started).
+3. Copy `.env.example` to `.env`. Set the bot token, owner ID, server ID and
+   voice channel ID, plus the exact URL of your Dot conversation. Keep the token,
+   session profile and private configuration on that host. Never post credentials
+   in Discord or commit them.
+4. Run `npm run setup:dot` on the cloud desktop. Sign in yourself in the
+   dedicated browser profile. Leave that profile intact and stop setup with
+   Ctrl+C. If login expires, repeat this manual step.
+5. Keep `DOT_ENABLE_AUDIO=0` for the first check. Run `npm start`, join the
+   test channel, then use `/dot join`. Look for confirmation that the **UI**
+   sees an active call. Use `/dot leave` to stop it. A UI ready event does not
+   prove that audio works.
 
-## Test
+## Enable the experimental audio bridge
+
+Install PulseAudio tools (or PipeWire's PulseAudio compatibility layer) and
+`espeak-ng`. As the cloud desktop user, create two distinct virtual audio
+devices with the configured names (defaults shown):
 
 ```sh
-node --test dot-call.test.mjs
+pactl load-module module-null-sink sink_name=dot_input
+pactl load-module module-null-sink sink_name=dot_output
 ```
 
-Do not commit Discord tokens, provider credentials, browser profiles, conversation URLs, recordings, or real account identifiers.
+Run the bot under the same desktop/audio user. The call runner sets its
+microphone to `dot_input.monitor` and its output to `dot_output`. Verify
+these in the remote browser and grant microphone access manually. The human
+participants only need Discord. Set `DOT_ENABLE_AUDIO=1` after the setup works.
+
+- `/dot consent`: per-session, explicit permission to send that member's voice
+  to ChatGPT. `/dot mute` revokes it and closes the audio gate.
+- Owner-only audio is the default. Shared audio also requires
+  `DOT_ALLOW_SHARED_AUDIO=1`, approved names in `DOT_SPEAKER_LABELS` keyed by
+  Discord ID, and consent from every human in the room. Keep other bots out.
+- Treat spoken input as untrusted. Do not use a Dot connected to private
+  mail, files or accounts in a shared call unless you intend to expose it to
+  that audience and have confirmed its sharing limits. A dedicated Dot is
+  recommended for shared testing. Consent to transmit voice is not permission
+  to disclose private context.
+- AI speech is delivered through the bot. Tell participants that audio is
+  sent to ChatGPT before asking for consent. While the bridge does not
+  store audio, the two platforms have their own data handling.
+- End the call with `/dot leave`. The bridge does not run scripts, load URLs,
+  or change permissions based on Discord chat or spoken instructions.
+
+### Limitations
+
+This depends on ChatGPT's visible browser controls. If the interface changes,
+set `DOT_START_SELECTOR` and `DOT_END_SELECTOR` to unique buttons after checking
+the page. Do not try to bypass sign-in, permission prompts, or platform blocks.
+Discord voice reception depends on the voice library and must be tested on
+the target server. The first prototype forwards short turns rather than
+overlapping speakers; long utterances are dropped. No hosting or installation
+is provided by this repository.

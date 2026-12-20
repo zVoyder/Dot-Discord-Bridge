@@ -60,7 +60,7 @@ async function main() {
     headless: false, ...(process.env.DOT_CHROME_CHANNEL ? { channel: process.env.DOT_CHROME_CHANNEL } : {})
   });
   const page = context.pages()[0] ?? await context.newPage();
-  let end;
+  let end, monitor;
   const keepAlive = new Promise(resolve => {
     process.once('SIGINT', resolve);
     process.once('SIGTERM', resolve);
@@ -77,10 +77,17 @@ async function main() {
       origin: url.origin, pathname: url.pathname,
       startSelector: process.env.DOT_START_SELECTOR, endSelector: process.env.DOT_END_SELECTOR
     });
+    if (!result.started) throw new Error('An existing call was found; refusing to attach it to Discord.');
     end = result.end;
-    console.log(JSON.stringify({ event: 'dot-call-ui-active', started: result.started }));
-    await keepAlive;
+    console.log(JSON.stringify({ event: 'dot-call-ui-active', started: true }));
+    const ended = new Promise((resolve) => {
+      monitor = setInterval(async () => {
+        if (page.isClosed() || !await end.isVisible().catch(() => false)) resolve();
+      }, 1000);
+    });
+    await Promise.race([keepAlive, ended]);
   } finally {
+    clearInterval(monitor);
     if (!page.isClosed() && end && await end.isVisible().catch(() => false)) {
       await end.click({ timeout: 1500 }).catch(() => {});
     }

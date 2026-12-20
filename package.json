@@ -1,0 +1,19 @@
+{
+  "name": "dot-discord-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.12"},
+  "scripts": {
+    "test": "node --test",
+    "setup:dot": "node --env-file=.env src/dot-call.mjs --setup",
+    "start": "node --env-file=.env src/bot.mjs"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.19.0",
+    "discord.js": "^14.25.0",
+    "opusscript": "0.0.8",
+    "playwright": "^1.57.0",
+    "prism-media": "^1.3.5"
+  }
+}
