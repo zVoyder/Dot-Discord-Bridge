@@ -1,0 +1,5 @@
+# Replace with the dedicated hostname registered in the Discord callback URL.
+dot-bridge.example {
+    # Do not enable request/access logs for the private OAuth callback.
+    reverse_proxy 127.0.0.1:8787
+}

@@ -34,6 +34,8 @@ feeding Dot's output back into its own input. The first forwarded turn announces
 the Discord context and uses an operator-configured label tied to the Discord
 account ID. Turns are queued one at a time: overlapping speech is not mixed.
 
+See [Cloud deployment](docs/cloud-deployment.md) for the preflight, HTTPS reverse proxy and service template.
+
 ## Set up a private test
 
 1. Use a Linux cloud host you control with a graphical desktop session, Node.js
