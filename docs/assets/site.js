@@ -10,6 +10,9 @@ const it = {
 const nodes = [...document.querySelectorAll('[data-copy]')];
 const original = new Map(nodes.map(node => [node,node.innerHTML]));
 const language = document.querySelector('#language');
+const selector = document.querySelector('#locale');
+const messages = {en: {},it,...globalThis.bridgeLocales};
+const titles = {en:['Language','Setup steps'],it:['Lingua','Passaggi della configurazione'],es:['Idioma','Pasos de configuración'],fr:['Langue','Étapes de configuration'],de:['Sprache','Einrichtungsschritte'],'pt-BR':['Idioma','Etapas da configuração'],'zh-CN':['语言','设置步骤'],ja:['言語','設定の手順'],ko:['언어','설정 단계']};
 const stepNav = document.querySelector('.step-nav');
 const actions = document.querySelector('.step-actions');
 const panels = [...document.querySelectorAll('[data-step]')];
@@ -18,10 +21,10 @@ const back = document.querySelector('#back'), next = document.querySelector('#ne
 let current = 0;
 function chooseLanguage(lang) {
  document.documentElement.lang = lang;
- for (const node of nodes) node.innerHTML = lang === 'it' ? it[node.dataset.copy] : original.get(node);
- language.textContent = lang === 'it' ? 'EN' : 'IT';
- language.setAttribute('aria-label',lang === 'it' ? 'Read in English' : 'Leggi in italiano');
- stepNav.setAttribute('aria-label',lang === 'it' ? 'Passaggi della configurazione' : 'Setup steps');
+ for (const node of nodes) node.innerHTML = messages[lang][node.dataset.copy] ?? original.get(node);
+ language.value = lang;
+ language.setAttribute('aria-label',titles[lang][0]);
+ stepNav.setAttribute('aria-label',titles[lang][1]);
 }
 function chooseStep(value,focus=false) {
  current = value;
@@ -34,10 +37,17 @@ function chooseStep(value,focus=false) {
  next.disabled = current === panels.length - 1;
  if(focus) panels[current].querySelector('h3').focus();
 }
-language.hidden = stepNav.hidden = actions.hidden = false;
-chooseLanguage((navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en');
+selector.hidden = stepNav.hidden = actions.hidden = false;
+const browserLanguage = (navigator.language || 'en').toLowerCase().split('-')[0];
+let saved;
+try { saved = localStorage.getItem('dot-bridge-locale'); } catch {}
+chooseLanguage(Object.hasOwn(messages,saved) ? saved : ({pt:'pt-BR',zh:'zh-CN'}[browserLanguage] ?? (Object.hasOwn(messages,browserLanguage) ? browserLanguage : 'en')));
 chooseStep(0);
-language.addEventListener('click',() => chooseLanguage(document.documentElement.lang === 'it' ? 'en' : 'it'));
+language.addEventListener('change',() => {
+ if (!Object.hasOwn(messages, language.value)) return;
+ chooseLanguage(language.value);
+ try { localStorage.setItem('dot-bridge-locale',language.value); } catch {}
+});
 buttons.forEach((button,index) => button.addEventListener('click',() => chooseStep(index,true)));
 back.addEventListener('click',() => chooseStep(current-1,true));
 next.addEventListener('click',() => chooseStep(current+1,true));

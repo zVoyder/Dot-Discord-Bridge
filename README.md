@@ -1,6 +1,6 @@
 # Dot Discord Bridge
 
-Experimental, self-hosted bridge between a real ChatGPT Dot voice call and one
+Self-hosted Windows bridge between a real ChatGPT Dot voice call and one
 private Discord voice channel. It does not use a private OpenAI API or imitate Dot with another model. The
 local Windows mode runs on the operator's PC; the cloud mode uses a separate host.
 
@@ -8,9 +8,11 @@ local Windows mode runs on the operator's PC; the cloud mode uses a separate hos
 voice, a real signed-in Dot call, and cloud audio still need a private integration
 test. Do not treat this as a production service.
 
-[**Open the Dot Bridge setup guide**](https://zvoyder.github.io/Dot-Discord-Bridge/) · [**Add Dot Bridge to Discord**](https://discord.com/oauth2/authorize?client_id=1584224116704280661)
+<a href="https://zvoyder.github.io/Dot-Discord-Bridge/"><img src="docs/assets/readme-setup.svg" alt="Open the Dot Bridge Setup Guide" width="342" height="55"></a>
 
-The public guide walks through installing the bot and the planned native Windows setup. No native Windows installer is available yet. The [technical WSL preview](docs/windows-local.md) remains available for developers. The invite does not install software on your PC, and no hosted bot is included.
+<a href="https://discord.com/oauth2/authorize?client_id=1584224116704280661"><img src="docs/assets/readme-invite.svg" alt="Add Dot Bridge to Discord" width="213" height="37"></a>
+
+The public guide walks through adding the bot and installing the Windows app when a verified installer is available. The first native preview tests installation and connection with audio disabled. The [technical WSL preview](docs/windows-local.md) remains available for developers. The invite does not install software on your PC, and no hosted bot is included.
 
 ## Components
 

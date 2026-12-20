@@ -8,6 +8,7 @@
   <title>Dot Bridge • Setup</title>
   <link rel="icon" href="assets/cloud.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/locales.js"></script>
   <script defer src="assets/site.js"></script>
 </head>
 <body>
@@ -15,7 +16,14 @@
     <a class="brand" href="./"><img src="assets/cloud.svg" alt="" width="34" height="34"><span>Dot Bridge</span></a>
     <div class="top-actions">
       <a class="source" href="https://github.com/zVoyder/Dot-Discord-Bridge">GitHub <span aria-hidden="true">↗</span></a>
-      <button id="language" type="button" class="language" hidden aria-label="Leggi in italiano">IT</button>
+      <label class="locale" id="locale" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18 M12 3c3 2.5 4 5.5 4 9s-1 6.5-4 9c-3-2.5-4-5.5-4-9s1-6.5 4-9z"/></svg>
+        <select id="language" aria-label="Language">
+          <option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option>
+          <option value="fr">Français</option><option value="de">Deutsch</option><option value="pt-BR">Português (Brasil)</option>
+          <option value="zh-CN">简体中文</option><option value="ja">日本語</option><option value="ko">한국어</option>
+        </select><span aria-hidden="true">⌄</span>
+      </label>
     </div>
   </header>
   <main class="shell">
