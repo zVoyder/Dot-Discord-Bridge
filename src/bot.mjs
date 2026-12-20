@@ -1,3 +1,5 @@
+import { existsSync, writeFileSync, renameSync } from 'node:fs';
+import { join } from 'node:path';
 import { ChannelType, PermissionFlagsBits, Client, GatewayIntentBits, SlashCommandBuilder, MessageFlags } from 'discord.js';
 import { joinVoiceChannel, entersState, VoiceConnectionStatus } from '@discordjs/voice';
 import { authorize, listenTo, startCall } from './session.mjs';
@@ -38,7 +40,14 @@ const command = new SlashCommandBuilder().setName('dot').setDescription('Control
   .addSubcommand(x => x.setName('consent').setDescription('Allow your voice to be sent to ChatGPT for this session'))
   .addSubcommand(x => x.setName('mute').setDescription('Revoke consent and stop relaying audio'));
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates] });
-let session = null;
+let session = null, stopping = false, stopTimer;
+const lifecycle = env.DOT_BRIDGE_LIFECYCLE_DIR;
+function writeState(value) {
+  if (!lifecycle) return;
+  const tmp = join(lifecycle, 'status.tmp');
+  writeFileSync(tmp, value + '\n', { mode: 0o600 });
+  renameSync(tmp, join(lifecycle, 'status'));
+}
 const pairing = portalMode ? bindingStore(env.DOT_BINDING_FILE ?? '.dot-state/binding.json', config.ownerId, config.guildId) : null;
 const isPrivate = (ch) => ch.type === ChannelType.GuildVoice
   && !ch.permissionsFor(ch.guild.roles.everyone)?.has(PermissionFlagsBits.ViewChannel);
@@ -78,6 +87,7 @@ async function close(s) {
   s.audio?.stop();
   if (s.connection.state.status !== VoiceConnectionStatus.Destroyed) s.connection.destroy();
   await s.call?.stop();
+  if (!stopping && !session) writeState('online');
 }
 
 client.once('clientReady', async () => {
@@ -85,6 +95,7 @@ client.once('clientReady', async () => {
     const guild = await client.guilds.fetch(config.guildId);
     await guild.commands.create(command.toJSON());
     console.log('Registered /dot for the configured server.');
+    if (!stopping) writeState('online');
   } catch {
     console.error('Could not register /dot. Check the bot installation and server configuration.');
     client.destroy();
@@ -100,7 +111,7 @@ client.on('voiceStateUpdate', (old, next) => {
 });
 
 client.on('interactionCreate', async interaction => {
-  if (!interaction.isChatInputCommand() || interaction.commandName !== 'dot') return;
+  if (stopping || !interaction.isChatInputCommand() || interaction.commandName !== 'dot') return;
   const say = content => interaction.reply({ content, flags: MessageFlags.Ephemeral });
   const action = interaction.options.getSubcommand();
   if (action === 'setup') {
@@ -167,6 +178,7 @@ client.on('interactionCreate', async interaction => {
         message => { console.error(message); void close(s); });
       s.audio.refresh(allReady(s));
     }
+    writeState('in-call');
     await interaction.editReply(config.audio
       ? 'Dot call UI is active on the cloud. Audio stays off until members run /dot consent.'
       : 'Dot call UI is active on the cloud. Audio is disabled for this test.');
@@ -176,7 +188,15 @@ client.on('interactionCreate', async interaction => {
     if (interaction.deferred) await interaction.editReply('Could not start the session. Check the browser and cloud host.');
   }
 });
-for (const signal of ['SIGINT','SIGTERM']) {
-  process.once(signal, () => { void close(session).finally(() => { portal?.server.close(); client.destroy(); }); });
+function stop() {
+  if (stopping) return;
+  stopping = true;
+  clearInterval(stopTimer);
+  void close(session).finally(() => { portal?.server.close(); client.destroy(); writeState('stopped'); });
+}
+for (const signal of ['SIGINT','SIGTERM']) process.once(signal, stop);
+if (lifecycle) {
+  stopTimer = setInterval(() => { if (existsSync(join(lifecycle, 'stop'))) stop(); }, 500);
+  stopTimer.unref();
 }
 await client.login(env.DISCORD_TOKEN);

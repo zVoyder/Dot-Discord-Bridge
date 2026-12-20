@@ -36,6 +36,13 @@ account ID. Turns are queued one at a time: overlapping speech is not mixed.
 
 See [Cloud deployment](docs/cloud-deployment.md) for the preflight, HTTPS reverse proxy and service template.
 
+## Run locally on Windows
+
+The optional [Windows / WSL2 companion](docs/windows-local.md) keeps the runner
+and audio devices separate from the desktop ChatGPT app. It requires one manual
+ChatGPT sign-in in its own browser and shows an explicit Windows tray status.
+The bridge stops when the PC is off or asleep. This mode is not a hosted service.
+
 ## Set up a private test
 
 1. Use a Linux cloud host you control with a graphical desktop session, Node.js
