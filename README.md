@@ -8,6 +8,10 @@ with another model, or rely on the operator's PC after setup.
 voice, a real signed-in Dot call, and cloud audio still need a private integration
 test. Do not treat this as a production service.
 
+[**Add Dot Bridge to Discord**](https://discord.com/oauth2/authorize?client_id=1584224116704280661)
+
+Select a server where you have Manage Server. This link installs the official project application; it does not start a hosted service. The bridge is not currently running. A separate self-hosted installation can use its own Discord application and invite.
+
 ## Components
 
 | Component | Purpose |
